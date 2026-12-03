@@ -11,6 +11,11 @@ Everything runs locally; never upload footage.
 
 ## Setup check (once per session)
 
+0. If the `offline-dit` MCP tools are available (scan_card, offload_card, analyze_roll, make_dailies, backup_roll,
+   card_status, set_expected_takes, compare_call_sheet, extract_slate_frames, assign_clips, build_reports,
+   package_delivery), use them instead of the command line: they write to the drives in the project file
+   without sandbox limits. The order and rules below are the same.
+
 1. The tool lives in the folder where the user installed it (default `~/offline-dit`). Run it as
    `~/offline-dit/.venv/bin/offline-dit -c <project.yaml> <command>`.
    If the user has not said which project file to use, look for `project.yaml` in the working folder and ask if unsure.

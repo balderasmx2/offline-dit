@@ -21,7 +21,7 @@ cameras:                        # letter = first character of the roll name (A00
     model: ARRI Alexa 35
     codec: prores
     fps: 23.976
-    resolution: 1920x1080
+    resolution: 1920x1080       # the generated demo cards are 1080p for speed; set 3840x2160 for the real show (call sheet: UHD)
     lut: luts/LUM_Show_LogC4_v2.cube
   B:
     model: Sony FX6

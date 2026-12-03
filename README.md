@@ -74,7 +74,16 @@ The Perplexity plugin lives in [`perplexity-plugin/`](perplexity-plugin) (`plugi
 2. Authorize Computer to read and write the folders it needs: the card mount point, every destination drive, the project folder and the delivery folder. Writes outside authorized folders are refused by the sandbox, which is what you want on set.
 3. Start a task, for example: *"Read call_sheet.pdf in ~/dit-demo, then offload the card in ~/dit-demo/cards/A008 as roll A008 and tell me when it is safe to format."*
 
-An MCP server is included too (`offline-dit-mcp`, stdio) for MCP clients that run local servers. Perplexity's plugin importer currently accepts only remote HTTPS MCP servers, so with Computer the skill + CLI path is the one to use.
+### Recommended on set: the local MCP server
+
+Computer's sandbox only writes inside folders you pick for a task, but a DIT has to write to shuttle drives and a NAS. Perplexity runs **local (stdio) MCP servers outside the sandbox**, so register `offline-dit-mcp` once and the agent gets the DIT tools (scan, offload, analyze, dailies, backup, status, compare, reports...) with writes limited to the destinations in your project file:
+
+1. In Perplexity: **Menu > Settings > MCP servers > Add server > Local (stdio)**.
+2. Command: `/home/<you>/offline-dit/.venv/bin/offline-dit-mcp` (full path, no `~`).
+3. Environment variable: `OFFLINE_DIT_CONFIG=/home/<you>/dit-demo/project.yaml`.
+4. Use Computer in Local mode. Local MCP servers only work there.
+
+Without the MCP server, the skill drives the CLI through the shell, and every folder it writes to must be selected for the task (**Folders > Choose folder**).
 
 ## Project config
 
