@@ -68,9 +68,9 @@ Outputs land in `~/dit-demo/work/LUM/D02/` (dailies, reports, state) and `~/dit-
 
 ## Use it with Perplexity Computer
 
-The repo is also a Perplexity plugin (`plugin.json` + `skills/offline-dit/SKILL.md`). The skill teaches Computer the DIT workflow and how to drive the `offline-dit` command line.
+The Perplexity plugin lives in [`perplexity-plugin/`](perplexity-plugin) (`plugin.json` + `skills/offline-dit/SKILL.md`), kept in its own small folder so the importer does not pick up the example LUTs. The skill teaches Computer the DIT workflow and how to drive the `offline-dit` command line.
 
-1. In Perplexity, open **Plugins > Add custom > Import plugin or skill from GitHub** and paste `https://github.com/balderasmx2/offline-dit`.
+1. In Perplexity, open **Plugins > Add custom > Import plugin or skill from GitHub** and paste `https://github.com/balderasmx2/offline-dit/tree/main/perplexity-plugin`.
 2. Authorize Computer to read and write the folders it needs: the card mount point, every destination drive, the project folder and the delivery folder. Writes outside authorized folders are refused by the sandbox, which is what you want on set.
 3. Start a task, for example: *"Read call_sheet.pdf in ~/dit-demo, then offload the card in ~/dit-demo/cards/A008 as roll A008 and tell me when it is safe to format."*
 
