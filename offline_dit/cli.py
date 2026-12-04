@@ -9,7 +9,7 @@ import os
 import shutil
 from pathlib import Path
 
-from . import analyze, dailies, ingest, reports, slate
+from . import analyze, dailies, ingest, reports, slate, workflow
 from .config import load_config
 from .state import DayState
 
@@ -35,6 +35,8 @@ def main(argv=None) -> None:
     s = sub.add_parser("log"); s.add_argument("--last", type=int, default=30)
     s = sub.add_parser("init", help="copy the example project (config, LUTs, CDLs) into a folder"); s.add_argument("folder")
     s = sub.add_parser("all", help="scan+offload+analyze+dailies+backup for one card"); s.add_argument("source"); s.add_argument("roll")
+    s = sub.add_parser("day", help="THE command: whole card in the fixed order, slates, call sheet, reports")
+    s.add_argument("source"); s.add_argument("roll"); s.add_argument("--expected", default=None); s.add_argument("--notes", default="")
     a = ap.parse_args(argv)
     if a.config:
         os.environ["OFFLINE_DIT_CONFIG"] = str(Path(a.config).expanduser().resolve())
@@ -82,6 +84,8 @@ def main(argv=None) -> None:
         r = list_clips(a.roll)
     elif a.cmd == "log":
         r = st.data["events"][-a.last:]
+    elif a.cmd == "day":
+        r = workflow.run_card(a.source, a.roll, cfg, st, a.expected, a.notes)
     elif a.cmd == "all":
         r = {"scan": ingest.scan_card(a.source, cfg)}
         r["offload"] = ingest.offload(a.source, a.roll, cfg, st)

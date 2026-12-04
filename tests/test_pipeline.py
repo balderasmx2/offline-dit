@@ -92,3 +92,23 @@ def test_cdl_roundtrip_and_bake(tmp_path):
     assert back.slope == pytest.approx(cdl.slope) and back.sat == pytest.approx(0.9)
     cube = bake(back, ROOT / "examples/luts/LUM_Show_LogC4_v2.cube", tmp_path / "b.cube", size=17)
     assert read_cube(cube).shape == (17, 17, 17, 3)
+
+
+def test_one_command_day(tmp_path):
+    from offline_dit import workflow
+    from offline_dit.slate import parse_slate
+    assert parse_slate("ROLL A008\nSCENE 13\nTAKE 02") == {"roll": "A008", "scene": "13", "take": "2"}
+    assert parse_slate("nothing here") is None
+    shutil.copytree(ROOT / "examples", tmp_path, dirs_exist_ok=True)
+    subprocess.run(["bash", str(ROOT / "scripts/make_test_cards.sh"), str(tmp_path / "cards"), "2", "640x360"], check=True)
+    y = (tmp_path / "project.yaml").read_text().replace("1920x1080", "640x360")
+    (tmp_path / "project.yaml").write_text(y)
+    cfg = load_config(tmp_path / "project.yaml")
+    st = DayState(cfg)
+    r = workflow.run_card(tmp_path / "cards/A008", "A008", cfg, st, tmp_path / "expected_day02.csv")
+    assert r["ok"], r["steps"]
+    assert r["safe_to_format"] is False and "same disk" in r["reason"]
+    assert any("dropped" in a for c in r["clips"] for a in c["alerts"])
+    assert Path(r["outputs"]["camera_report_pdf"]).exists()
+    if shutil.which("tesseract"):
+        assert all(v.get("from") == "slate" for v in r["slates"].values()), r["slates"]

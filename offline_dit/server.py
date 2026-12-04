@@ -12,7 +12,7 @@ import shutil
 
 from mcp.server.mcpserver import MCPServer
 
-from . import analyze, dailies, ingest, reports, slate
+from . import analyze, dailies, ingest, reports, slate, workflow
 from .config import load_config
 from .state import DayState
 
@@ -44,6 +44,14 @@ def project_info() -> dict:
                          for d in cfg.destinations],
         "rolls_done": sorted(st.rolls), "clips": len(st.clips), "workdir": str(cfg.day_dir),
     }
+
+
+@mcp.tool()
+def run_card(source: str, roll: str, expected_csv: str = "", notes: str = "") -> dict:
+    """Do the whole card in the fixed order (validate, offload+verify, analyze, slates, dailies, backups,
+    safe-to-format, call sheet compare, reports) and return one summary. Prefer this over the single steps."""
+    cfg, st = _ctx()
+    return workflow.run_card(source, roll, cfg, st, expected_csv or None, notes)
 
 
 @mcp.tool()

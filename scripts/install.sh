@@ -4,10 +4,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 need=()
-for t in ffmpeg ffprobe python3; do command -v "$t" >/dev/null || need+=("$t"); done
+for t in ffmpeg ffprobe python3 tesseract; do command -v "$t" >/dev/null || need+=("$t"); done
 if ((${#need[@]})); then
-  echo "Installing system packages: ffmpeg python3-venv"
-  sudo apt-get update && sudo apt-get install -y ffmpeg python3-venv
+  echo "Installing system packages: ffmpeg python3-venv tesseract-ocr (slate reading)"
+  sudo apt-get update && sudo apt-get install -y ffmpeg python3-venv tesseract-ocr
 fi
 python3 -m venv .venv
 .venv/bin/pip install --upgrade pip >/dev/null
@@ -16,4 +16,4 @@ echo
 echo "Installed. Try:"
 echo "  .venv/bin/offline-dit init ~/dit-demo"
 echo "  scripts/make_test_cards.sh ~/dit-demo/cards"
-echo "  .venv/bin/offline-dit -c ~/dit-demo/project.yaml all ~/dit-demo/cards/A008 A008"
+echo "  .venv/bin/offline-dit -c ~/dit-demo/project.yaml day ~/dit-demo/cards/A008 A008 --expected ~/dit-demo/expected_day02.csv"
