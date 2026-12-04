@@ -6,6 +6,9 @@ day: D02
 workdir: ./work          # state, dailies, LUTs, reports
 naming: "{code}_{day}_{roll}_ESC{scene}_T{take}"
 hash_format: xxh64
+# A card is only "safe to format" when every copy is verified AND the copies sit on separate disks
+# (none on the card itself). In this demo all folders share one disk, so the answer stays NO on purpose.
+require_separate_drives: true
 
 destinations:                   # first copy goes to primary; backups are copied from it after it verifies
   - name: SHUTTLE_01

@@ -16,7 +16,7 @@ Built for the Dell Pro Precision Ambassador hackathon *Build with Perplexity* (D
 | Naming | Reads slates from the first seconds of each clip and assigns scene/take; builds editorial names from the project convention. Originals are never renamed | local model / OCR |
 | Dailies | H.264 dailies with the show LUT and the per-scene CDL baked into one 3D LUT, plus timecode, roll, scene and take burn-ins | ASC CDL, .cube, ffmpeg |
 | Backup | Copies the verified primary to every backup drive and verifies each copy against the **card** hashes | ASC MHL |
-| Safe to format | A card is reported safe only when every destination holds a verified copy | |
+| Safe to format | A card is reported safe only when every destination holds a verified copy and the copies sit on separate disks, none of them the card (`require_separate_drives`) | |
 | Call sheet vs shot | Compares what the call sheet / script report says was shot with what arrived: missing rolls, missing (circled) takes, extra and unassigned clips | |
 | Handoff | Camera report PDF, Avid ALE, CMX3600 EDL (with ASC_SOP/SAT), OTIO timeline, CSV; copies dailies + reports to a delivery folder | OTIO, ALE, EDL |
 
@@ -53,7 +53,7 @@ bash scripts/install.sh
 
 ```bash
 .venv/bin/offline-dit init ~/dit-demo                   # example project: config, show LUTs, scene CDLs, expected takes
-scripts/make_test_cards.sh ~/dit-demo/cards              # fake cards A008 (one clip with dropped frames) and B005 (one clip at 25 fps)
+scripts/make_test_cards.sh ~/dit-demo/cards              # fake cards with a slate on each clip: A008 (one clip with dropped frames), B005 (one clip at 25 fps)
 export OFFLINE_DIT_CONFIG=~/dit-demo/project.yaml
 .venv/bin/offline-dit all ~/dit-demo/cards/A008 A008     # scan, offload, analyze, dailies, backups
 .venv/bin/offline-dit all ~/dit-demo/cards/B005 B005
@@ -64,7 +64,7 @@ export OFFLINE_DIT_CONFIG=~/dit-demo/project.yaml
 .venv/bin/offline-dit deliver
 ```
 
-Outputs land in `~/dit-demo/work/LUM/D02/` (dailies, reports, state) and `~/dit-demo/drives/` (the three verified copies).
+Outputs land in `~/dit-demo/work/LUM/D02/` (dailies, reports, state) and `~/dit-demo/drives/` (the three verified copies). Because the demo puts every copy on one disk, `status` answers "not safe to format" on purpose; point the destinations at real drives to get a YES.
 
 ## Use it with Perplexity Computer
 

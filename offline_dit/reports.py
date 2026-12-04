@@ -10,6 +10,7 @@ from pathlib import Path
 import opentimelineio as otio
 
 from .config import Config
+from .ingest import card_status
 from .state import DayState, now
 
 
@@ -149,10 +150,11 @@ def write_pdf(cfg: Config, state: DayState, path: Path, notes: str = "") -> Path
         for d in cfg.destinations:
             cp = r["copies"].get(d.name)
             cells.append("verified" if cp and cp["verified"] else ("FAILED" if cp else "pending"))
+        status = card_status(r["roll"], cfg, state)
         rolls.append([r["roll"], r["camera"], r["files"], f"{r['bytes']/1e9:.2f}", *cells,
-                      "YES" if all(x == "verified" for x in cells) else "NO"])
+                      "YES" if status["safe_to_format"] else f"NO: {status['reason']}"])
     st += [Paragraph("<b>Rolls and backups</b>", ss["Heading3"]),
-           table(rolls, [2 * cm, 2 * cm, 1.5 * cm, 2 * cm] + [3 * cm] * len(cfg.destinations) + [2.5 * cm]), Spacer(1, 6)]
+           table(rolls, [1.6 * cm, 1.6 * cm, 1.2 * cm, 1.8 * cm] + [2.6 * cm] * len(cfg.destinations) + [max(4.0, 25.5 - 6.2 - 2.6 * len(cfg.destinations)) * cm]), Spacer(1, 6)]
 
     clips = [["Name", "Roll", "Scene", "Take", "Start TC", "Dur (s)", "Codec", "Res", "FPS", "xxh64", "Alerts"]]
     for c in _ordered(state):
@@ -161,7 +163,7 @@ def write_pdf(cfg: Config, state: DayState, path: Path, notes: str = "") -> Path
                       m.get("duration", ""), m.get("codec", ""), m.get("resolution", ""), m.get("fps", ""),
                       c.get("hash", ""), "; ".join(c.get("alerts", [])) or "OK"])
     st += [Paragraph("<b>Clips</b>", ss["Heading3"]),
-           table(clips, [5.2 * cm, 1.4 * cm, 1.2 * cm, 1.1 * cm, 2.1 * cm, 1.4 * cm, 1.6 * cm, 2 * cm, 1.2 * cm, 2.8 * cm, 5.5 * cm])]
+           table(clips, [4.8 * cm, 1.2 * cm, 1.3 * cm, 1.2 * cm, 2.1 * cm, 1.3 * cm, 1.5 * cm, 2.0 * cm, 1.6 * cm, 2.8 * cm, 5.7 * cm])]
 
     comp = state.data.get("comparison")
     if comp:
