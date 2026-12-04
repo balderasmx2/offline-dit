@@ -39,7 +39,7 @@ All inference runs locally. Footage never leaves the machine.
 
 - Dell Pro Precision with GB10 (target system, DGX OS / Ubuntu arm64) or any Linux/macOS machine with Python 3.10+ and ffmpeg.
 - Perplexity Portable Computer with a local model (PPLX 27B or Qwen 3.8 27B on GB10).
-- Optional: `tesseract-ocr` for a local OCR fallback when reading slates.
+- `tesseract-ocr` for reading slates locally (installed by `scripts/install.sh`; without it, clips are flagged for a manual slate check).
 
 ## Install
 
@@ -55,13 +55,11 @@ bash scripts/install.sh
 .venv/bin/offline-dit init ~/dit-demo                   # example project: config, show LUTs, scene CDLs, expected takes
 scripts/make_test_cards.sh ~/dit-demo/cards              # fake cards with a slate on each clip: A008 (one clip with dropped frames), B005 (one clip at 25 fps)
 export OFFLINE_DIT_CONFIG=~/dit-demo/project.yaml
-.venv/bin/offline-dit all ~/dit-demo/cards/A008 A008     # scan, offload, analyze, dailies, backups
-.venv/bin/offline-dit all ~/dit-demo/cards/B005 B005
-.venv/bin/offline-dit expected ~/dit-demo/expected_day02.csv
-.venv/bin/offline-dit assign A008C001_261207_R1AB 13 1
-.venv/bin/offline-dit compare
-.venv/bin/offline-dit reports --notes "Day 2 wrap"
-.venv/bin/offline-dit deliver
+# one command per card: validate, offload+verify, analyze, read slates (local OCR), dailies,
+# backups, safe-to-format, compare with the call sheet, reports
+.venv/bin/offline-dit day ~/dit-demo/cards/A008 A008 --expected ~/dit-demo/expected_day02.csv
+.venv/bin/offline-dit day ~/dit-demo/cards/B005 B005
+.venv/bin/offline-dit deliver                            # editorial package
 ```
 
 Outputs land in `~/dit-demo/work/LUM/D02/` (dailies, reports, state) and `~/dit-demo/drives/` (the three verified copies). Because the demo puts every copy on one disk, `status` answers "not safe to format" on purpose; point the destinations at real drives to get a YES.
@@ -72,7 +70,10 @@ The Perplexity plugin lives in [`perplexity-plugin/`](perplexity-plugin) (`plugi
 
 1. In Perplexity, open **Plugins > Add custom > Import plugin or skill from GitHub** and paste `https://github.com/balderasmx2/offline-dit/tree/main/perplexity-plugin`.
 2. Authorize Computer to read and write the folders it needs: the card mount point, every destination drive, the project folder and the delivery folder. Writes outside authorized folders are refused by the sandbox, which is what you want on set.
-3. Start a task, for example: *"Read call_sheet.pdf in ~/dit-demo, then offload the card in ~/dit-demo/cards/A008 as roll A008 and tell me when it is safe to format."*
+3. Pick the local model (PPLX 27B) and check the chat says you are working locally.
+4. Start a task, for example: *"Use the offline-dit skill. Run `~/offline-dit/.venv/bin/offline-dit -c ~/dit-demo/project.yaml day ~/dit-demo/cards/A008 A008 --expected ~/dit-demo/expected_day02.csv` and explain the result. Do not do any step yourself."*
+
+The skill is deliberately short: the agent runs one command per card and explains its JSON. Every DIT step (copies, hashes, slates, reports) happens inside the tool, so a smaller local model cannot skip or improvise steps.
 
 ### Recommended on set: the local MCP server
 

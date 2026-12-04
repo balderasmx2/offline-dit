@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "offline-dit"
-version = "0.1.0"
+version = "0.2.0"
 description = "An offline DIT assistant for Perplexity Portable Computer: verified offloads, dailies and editorial handoff on a Dell workstation."
 readme = "README.md"
 license = "Apache-2.0"
