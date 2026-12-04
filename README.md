@@ -16,7 +16,7 @@ Built for the Dell Pro Precision Ambassador hackathon *Build with Perplexity* (D
 | Naming | Reads slates from the first seconds of each clip and assigns scene/take; builds editorial names from the project convention. Originals are never renamed | local model / OCR |
 | Dailies | H.264 dailies with the show LUT and the per-scene CDL baked into one 3D LUT, plus timecode, roll, scene and take burn-ins | ASC CDL, .cube, ffmpeg |
 | Backup | Copies the verified primary to every backup drive and verifies each copy against the **card** hashes | ASC MHL |
-| Safe to format | A card is reported safe only when every destination holds a verified copy | |
+| Safe to format | A card is reported safe only when every destination holds a verified copy and the copies sit on separate disks, none of them the card (`require_separate_drives`) | |
 | Call sheet vs shot | Compares what the call sheet / script report says was shot with what arrived: missing rolls, missing (circled) takes, extra and unassigned clips | |
 | Handoff | Camera report PDF, Avid ALE, CMX3600 EDL (with ASC_SOP/SAT), OTIO timeline, CSV; copies dailies + reports to a delivery folder | OTIO, ALE, EDL |
 
@@ -53,7 +53,7 @@ bash scripts/install.sh
 
 ```bash
 .venv/bin/offline-dit init ~/dit-demo                   # example project: config, show LUTs, scene CDLs, expected takes
-scripts/make_test_cards.sh ~/dit-demo/cards              # fake cards A008 (one clip with dropped frames) and B005 (one clip at 25 fps)
+scripts/make_test_cards.sh ~/dit-demo/cards              # fake cards with a slate on each clip: A008 (one clip with dropped frames), B005 (one clip at 25 fps)
 export OFFLINE_DIT_CONFIG=~/dit-demo/project.yaml
 .venv/bin/offline-dit all ~/dit-demo/cards/A008 A008     # scan, offload, analyze, dailies, backups
 .venv/bin/offline-dit all ~/dit-demo/cards/B005 B005
@@ -64,7 +64,7 @@ export OFFLINE_DIT_CONFIG=~/dit-demo/project.yaml
 .venv/bin/offline-dit deliver
 ```
 
-Outputs land in `~/dit-demo/work/LUM/D02/` (dailies, reports, state) and `~/dit-demo/drives/` (the three verified copies).
+Outputs land in `~/dit-demo/work/LUM/D02/` (dailies, reports, state) and `~/dit-demo/drives/` (the three verified copies). Because the demo puts every copy on one disk, `status` answers "not safe to format" on purpose; point the destinations at real drives to get a YES.
 
 ## Use it with Perplexity Computer
 
@@ -74,7 +74,16 @@ The Perplexity plugin lives in [`perplexity-plugin/`](perplexity-plugin) (`plugi
 2. Authorize Computer to read and write the folders it needs: the card mount point, every destination drive, the project folder and the delivery folder. Writes outside authorized folders are refused by the sandbox, which is what you want on set.
 3. Start a task, for example: *"Read call_sheet.pdf in ~/dit-demo, then offload the card in ~/dit-demo/cards/A008 as roll A008 and tell me when it is safe to format."*
 
-An MCP server is included too (`offline-dit-mcp`, stdio) for MCP clients that run local servers. Perplexity's plugin importer currently accepts only remote HTTPS MCP servers, so with Computer the skill + CLI path is the one to use.
+### Recommended on set: the local MCP server
+
+Computer's sandbox only writes inside folders you pick for a task, but a DIT has to write to shuttle drives and a NAS. Perplexity runs **local (stdio) MCP servers outside the sandbox**, so register `offline-dit-mcp` once and the agent gets the DIT tools (scan, offload, analyze, dailies, backup, status, compare, reports...) with writes limited to the destinations in your project file:
+
+1. In Perplexity: **Menu > Settings > MCP servers > Add server > Local (stdio)**.
+2. Command: `/home/<you>/offline-dit/.venv/bin/offline-dit-mcp` (full path, no `~`).
+3. Environment variable: `OFFLINE_DIT_CONFIG=/home/<you>/dit-demo/project.yaml`.
+4. Use Computer in Local mode. Local MCP servers only work there.
+
+Without the MCP server, the skill drives the CLI through the shell, and every folder it writes to must be selected for the task (**Folders > Choose folder**).
 
 ## Project config
 

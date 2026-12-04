@@ -49,7 +49,12 @@ def test_full_day(project):
     assert (cfg.day_dir / "dailies/LUM_D02_A008_ESC13_T01.mp4").exists()
 
     b = ingest.backup("A008", cfg, st)
-    assert b["safe_to_format"] and all(c["verified"] for c in b["copies"])
+    assert all(c["verified"] for c in b["copies"])
+    # every folder in the test lives on one disk: verified, but NOT independent backups
+    assert not b["safe_to_format"] and "same disk" in b["reason"]
+    cfg.require_separate_drives = False
+    assert ingest.card_status("A008", cfg, st)["safe_to_format"]
+    cfg.require_separate_drives = True
 
     analyze.set_expected([{"roll": "A008", "scene": "13", "take": "1"}, {"roll": "A008", "scene": "13", "take": "2"},
                           {"roll": "A008", "scene": "13", "take": "3", "circled": True},

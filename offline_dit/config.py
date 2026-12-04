@@ -40,6 +40,7 @@ class Config:
     hash_format: str = "xxh64"
     dailies: dict = field(default_factory=dict)
     source_path: Path | None = None
+    require_separate_drives: bool = True
 
     @property
     def day_dir(self) -> Path:
@@ -106,4 +107,5 @@ def load_config(path: str | os.PathLike | None = None) -> Config:
         hash_format=raw.get("hash_format", "xxh64"),
         dailies=raw.get("dailies") or {},
         source_path=path,
+        require_separate_drives=bool(raw.get("require_separate_drives", True)),
     )

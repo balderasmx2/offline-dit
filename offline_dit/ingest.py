@@ -193,11 +193,39 @@ def backup(roll: str, cfg: Config, state: DayState) -> dict:
     return {"roll": roll, "copies": results, **card_status(roll, cfg, state)}
 
 
+def _device(path: Path) -> int | None:
+    """Filesystem id of the nearest existing parent (copies on one device are not independent backups)."""
+    p = Path(path)
+    while not p.exists() and p != p.parent:
+        p = p.parent
+    try:
+        return p.stat().st_dev
+    except OSError:
+        return None
+
+
 def card_status(roll: str, cfg: Config, state: DayState) -> dict:
-    """A card is safe to format only when every configured destination holds a verified copy."""
+    """A card is safe to format only when every destination holds a verified copy
+    and (unless require_separate_drives is off) the copies sit on separate disks, none of them the card."""
     roll = roll.upper()
     info = state.rolls.get(roll)
     if not info:
         return {"roll": roll, "safe_to_format": False, "reason": "not offloaded"}
     missing = [d.name for d in cfg.destinations if not info["copies"].get(d.name, {}).get("verified")]
-    return {"roll": roll, "safe_to_format": not missing, "missing_verified_copies": missing}
+    problems = []
+    if missing:
+        problems.append("missing verified copies: " + ", ".join(missing))
+    if cfg.require_separate_drives:
+        groups: dict[int, list[str]] = {}
+        src_dev = _device(Path(info["source"]))
+        if src_dev is not None:
+            groups[src_dev] = ["the card"]
+        for d in cfg.destinations:
+            dev = _device(d.path)
+            if dev is not None:
+                groups.setdefault(dev, []).append(d.name)
+        for names in groups.values():
+            if len(names) > 1:
+                problems.append("on the same disk: " + ", ".join(names))
+    return {"roll": roll, "safe_to_format": not problems, "missing_verified_copies": missing,
+            "reason": "; ".join(problems) or "all copies verified on separate disks"}
