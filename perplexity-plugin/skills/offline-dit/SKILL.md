@@ -9,6 +9,16 @@ You run the DIT workflow on this workstation with the `offline-dit` command line
 Every command prints JSON. Read it, decide the next step, and explain results to the crew in plain words.
 Everything runs locally; never upload footage.
 
+## Hard rules (read first)
+
+- Do ALL copying, hashing, verification, metadata, dailies and reports through `offline-dit`
+  (or its MCP tools). Never use your own `cp`, `rsync`, `xxhsum`, `ffmpeg` or scripts for these steps,
+  and never write your own manifests or reports instead of the tool's.
+- Never edit `project.yaml` or change destination paths. If a path is wrong or not writable, stop and tell the user.
+- If `offline-dit` cannot run (not found, permission denied, Python error), stop, show the exact error and
+  the command you ran, and ask the user. Do not work around it.
+- Report results only from the JSON the tool printed: name the files and folders it returned.
+
 ## Setup check (once per session)
 
 0. If the `offline-dit` MCP tools are available (scan_card, offload_card, analyze_roll, make_dailies, backup_roll,
@@ -20,6 +30,7 @@ Everything runs locally; never upload footage.
    `~/offline-dit/.venv/bin/offline-dit -c <project.yaml> <command>`.
    If the user has not said which project file to use, look for `project.yaml` in the working folder and ask if unsure.
 2. Run `project` to see cameras, naming convention, destinations and free space.
+   Show the user the destinations and the workdir it printed before the first offload.
 3. Every destination, the card mount and the workdir must be inside folders the user authorized for Computer.
    If a write fails with "Read-only file system" or "outside selected workspace roots", stop and ask the user to authorize that folder.
 
@@ -34,7 +45,8 @@ Never skip or reorder these steps. Stop and tell the crew if any step fails.
 4. `dailies <ROLL>`: H.264 dailies with the show LUT, the scene CDL (`cdl/ESC##.cdl`) and burn-ins.
    Render dailies after scene and take are assigned (step "Naming") so the files get editorial names and the right CDL.
 5. `backup <ROLL>`: copy the verified primary to the other destinations, verified against the card hashes.
-6. `status <ROLL>`: only when `safe_to_format` is true may you tell anyone the card can be formatted. Say it explicitly either way.
+6. `status <ROLL>`: only when `safe_to_format` is true may you tell anyone the card can be formatted.
+   Say it explicitly either way and quote the `reason` field (for example copies sharing one disk).
 
 ## Call sheet vs what was shot
 
